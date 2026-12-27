@@ -133,14 +133,14 @@ export const publicApplyCandidate = async (req, res) => {
     const isDataUrl = (url: any) => typeof url === 'string' && url.startsWith('data:');
     const isDummyUrl = (url: any) => typeof url === 'string' && url.includes('example.com');
     const localFilename = req.file ? req.file.filename : (req.body.resumeFileName ? path.basename(req.body.resumeFileName) : null);
-    
+
     // Prioritize Cloudinary / CDN permanent URL if available, fallback to full backend static URL
     const isPermanentUrl = (url: any) => typeof url === 'string' && url.startsWith('http') && !url.includes('/uploads/resumes/');
     const safeResumeUrl = (savedFileUrl && isPermanentUrl(savedFileUrl))
       ? savedFileUrl
-      : (localFilename 
-          ? `/uploads/resumes/${localFilename}`
-          : ((resumeUrl && !isDataUrl(resumeUrl) && !isDummyUrl(resumeUrl)) ? resumeUrl : `${baseUrl}/uploads/resumes/default_resume.pdf`));
+      : (localFilename
+        ? `/uploads/resumes/${localFilename}`
+        : ((resumeUrl && !isDataUrl(resumeUrl) && !isDummyUrl(resumeUrl)) ? resumeUrl : `${baseUrl}/uploads/resumes/default_resume.pdf`));
 
     // Check if the user is logged in as a candidate (optional auth)
     const authenticatedCandidateId = getAuthenticatedCandidateId(req);
@@ -150,7 +150,7 @@ export const publicApplyCandidate = async (req, res) => {
       authenticatedCandidate = await prisma.candidate.findUnique({ where: { id: authenticatedCandidateId } });
     }
 
-    let candidate = await prisma.candidate.findUnique({ where: { email } });
+    let candidate = await prisma.candidate.findUnique({ where: { email: cleanEmail } });
     const isRegistered = Boolean(password || authenticatedCandidate || candidate?.isRegistered);
 
     const candidatePayload = {
@@ -187,12 +187,12 @@ export const publicApplyCandidate = async (req, res) => {
     };
 
     // If logged-in candidate is applying with their OWN email, use their record directly
-    if (authenticatedCandidate && authenticatedCandidate.email === email) {
+    if (authenticatedCandidate && authenticatedCandidate.email.toLowerCase() === cleanEmail) {
       candidate = await prisma.candidate.update({
         where: { id: authenticatedCandidate.id },
         data: candidatePayload,
       });
-    } else if (authenticatedCandidate && authenticatedCandidate.email !== email) {
+    } else if (authenticatedCandidate && authenticatedCandidate.email.toLowerCase() !== cleanEmail) {
       // Logged-in candidate applying with a DIFFERENT email:
       // Update the authenticated candidate's profile with the new application data
       // so the application appears in their dashboard
@@ -1016,16 +1016,16 @@ const generateFallbackResumePdf = async (res: any, filename: string, candidate?:
 
     doc.moveDown(4);
 
-    const name = candidate 
-      ? `${candidate.firstName || ''} ${candidate.lastName || ''}`.trim() 
+    const name = candidate
+      ? `${candidate.firstName || ''} ${candidate.lastName || ''}`.trim()
       : filename.replace(/^[0-9-]+/, '').replace(/\.pdf$/i, '').replace(/_/g, ' ');
     const email = candidate?.email || 'N/A';
     const phone = candidate?.phone || 'N/A';
     const company = candidate?.currentCompany || 'N/A';
     const position = candidate?.currentPosition || 'N/A';
     const exp = candidate?.totalExperience !== undefined ? `${candidate.totalExperience} Years` : 'N/A';
-    const skills = Array.isArray(candidate?.skills) 
-      ? candidate.skills.join(', ') 
+    const skills = Array.isArray(candidate?.skills)
+      ? candidate.skills.join(', ')
       : (candidate?.skills || 'N/A');
 
     doc.fillColor('#0f172a').fontSize(16).font('Helvetica-Bold').text(name || 'Candidate Profile');
@@ -1165,4 +1165,4 @@ export const proxyResumeUrl = async (req: any, res: any) => {
       return generateFallbackResumePdf(res, filenameOnly);
     }
   }
-};
+};

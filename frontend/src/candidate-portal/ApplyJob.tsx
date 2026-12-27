@@ -134,7 +134,9 @@ export const ApplyJob: React.FC = () => {
         firstName: loggedInCandidate.firstName || prev.firstName,
         lastName: loggedInCandidate.lastName || prev.lastName,
         email: loggedInCandidate.email || prev.email,
-        phone: loggedInCandidate.phone || prev.phone,
+        phone: loggedInCandidate.phone
+          ? String(loggedInCandidate.phone).replace(/\D/g, '').slice(-10)
+          : prev.phone,
         location: loggedInCandidate.location || prev.location,
         linkedin: loggedInCandidate.linkedin || prev.linkedin,
         portfolio: loggedInCandidate.portfolio || prev.portfolio,
@@ -362,8 +364,6 @@ export const ApplyJob: React.FC = () => {
     try {
       setTimeout(() => setSubmitStage(2), 250);
 
-      saveCandidateApplication(submissionData, jobTitle);
-
       const formPayload = new FormData();
       if (selectedFile) {
         formPayload.append('resumeFile', selectedFile);
@@ -387,13 +387,15 @@ export const ApplyJob: React.FC = () => {
       });
 
       formPayload.append('jobTitle', jobTitle);
-      formPayload.append('jobId', slug || 'business-development-associate-edtech');
+      formPayload.append('jobId', job?.id || slug || 'business-development-associate-edtech');
       formPayload.append('aiScore', String(aiAnalysis.score));
       formPayload.append('matchReason', aiAnalysis.reason);
 
       setTimeout(() => setSubmitStage(3), 500);
 
       await candidateService.publicApply(formPayload);
+
+      saveCandidateApplication(submissionData, jobTitle);
 
       addCandidateNotification(`${formData.firstName} ${formData.lastName}`, jobTitle, aiAnalysis.score);
 

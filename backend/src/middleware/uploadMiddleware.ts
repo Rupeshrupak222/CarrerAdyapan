@@ -94,7 +94,7 @@ export const uploadToCloudinaryOrDisk = async (filePath: string, filename: strin
         use_filename: true,
       });
 
-      const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500));
+      const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 15000));
       const result: any = await Promise.race([uploadPromise, timeoutPromise]);
 
       if (result && result.secure_url) {
