@@ -7,25 +7,25 @@ import applicationService from '../../services/applicationService';
 import { candidateService } from '../../services/candidateService';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
-import { 
-  Users, 
-  Search, 
-  Filter, 
-  Download, 
-  Calendar, 
-  FileText, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Award, 
-  Sparkles, 
-  CheckCircle2, 
-  XCircle, 
-  Clock, 
-  ChevronRight, 
-  UserCheck, 
-  RotateCw, 
-  Eye, 
+import {
+  Users,
+  Search,
+  Filter,
+  Download,
+  Calendar,
+  FileText,
+  Mail,
+  Phone,
+  MapPin,
+  Award,
+  Sparkles,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  ChevronRight,
+  UserCheck,
+  RotateCw,
+  Eye,
   SlidersHorizontal,
   ChevronLeft,
   Trash2,
@@ -580,17 +580,16 @@ export const Candidates: React.FC = () => {
 
                         <td className="py-3.5 px-3 whitespace-nowrap">
                           <span
-                            className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
-                              isCleared
+                            className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${isCleared
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : isRejected
-                                ? 'bg-red-100 text-red-800'
-                                : app.status === 'SHORTLISTED'
-                                ? 'bg-amber-100 text-amber-800'
-                                : app.status === 'ASSIGNED' || app.status?.includes('PENDING')
-                                ? 'bg-blue-100 text-blue-800'
-                                : 'bg-slate-100 text-slate-700'
-                            }`}
+                                  ? 'bg-red-100 text-red-800'
+                                  : app.status === 'SHORTLISTED'
+                                    ? 'bg-amber-100 text-amber-800'
+                                    : app.status === 'ASSIGNED' || app.status?.includes('PENDING')
+                                      ? 'bg-blue-100 text-blue-800'
+                                      : 'bg-slate-100 text-slate-700'
+                              }`}
                           >
                             {app.status || 'APPLIED'}
                           </span>
@@ -687,11 +686,11 @@ export const Candidates: React.FC = () => {
 
         {/* Viewport-Centered Delete Confirmation Modal rendered via Portal */}
         {deleteModalOpen && candidateToDelete && typeof document !== 'undefined' && createPortal(
-          <div 
+          <div
             className="fixed inset-0 z-[99999] bg-slate-950/75 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-4 min-h-screen animate-fadeIn"
             onClick={() => !deleting && setDeleteModalOpen(false)}
           >
-            <div 
+            <div
               className="max-w-md w-full bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-4 my-auto relative animate-scaleUp"
               onClick={(e) => e.stopPropagation()}
             >

@@ -163,10 +163,6 @@ const faqList = [
     q: 'Are internships and flexible shifts available?',
     a: 'Yes, we offer both full-time positions and paid corporate internships with flexible morning/evening shift options.',
   },
-  {
-    q: 'Is there any registration or application fee?',
-    a: 'No. Applying at Adyapan Career is 100% free of charge. We never charge candidates for job applications or interview rounds.',
-  },
 ];
 
 // ── PHOTO STORIES & WORKPLACE MEMORIES DATA ──
@@ -377,7 +373,7 @@ const Careers: React.FC = () => {
            ══════════════════════════════════════════════════════════ */}
         <section className="relative z-20 -mt-6 sm:-mt-8 px-3 sm:px-6 lg:px-8 max-w-[1380px] mx-auto">
           <div className="bg-white dark:bg-[#181715] rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 lg:p-8 border border-stone-200/80 dark:border-stone-800 shadow-2xl">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-0 lg:divide-x divide-stone-200/80 dark:divide-stone-800">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 lg:gap-0 sm:divide-x divide-stone-200/80 dark:divide-stone-800">
 
               {/* Stat 1: 24h Fast Recruiter Reply */}
               <div className="flex items-center gap-2.5 sm:gap-4 px-1.5 sm:px-4 lg:px-6 min-w-0">
@@ -420,21 +416,6 @@ const Careers: React.FC = () => {
                   </b>
                   <span className="text-[10px] sm:text-[11px] lg:text-xs text-stone-500 dark:text-stone-400 font-bold uppercase tracking-wider block leading-tight mt-1 break-words">
                     Transparent CTC
-                  </span>
-                </div>
-              </div>
-
-              {/* Stat 4: Zero Application Fee */}
-              <div className="flex items-center gap-2.5 sm:gap-4 px-1.5 sm:px-4 lg:px-6 min-w-0">
-                <div className="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-xl sm:rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 shadow-xs">
-                  <IndianRupee className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <b className="text-base sm:text-2xl lg:text-3xl xl:text-4xl font-extrabold text-stone-900 dark:text-white block tracking-tight leading-none sm:leading-tight">
-                    ₹0 Fee
-                  </b>
-                  <span className="text-[10px] sm:text-[11px] lg:text-xs text-stone-500 dark:text-stone-400 font-bold uppercase tracking-wider block leading-tight mt-1 break-words">
-                    Zero Application Fee
                   </span>
                 </div>
               </div>
@@ -787,7 +768,7 @@ const Careers: React.FC = () => {
 
                 <div className="pt-6 mt-4 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between">
                   <span className="text-xs font-extrabold text-blue-500">
-                    100% Free Professional Coaching →
+                    Professional Coaching →
                   </span>
                   <span className="text-[11px] font-bold text-stone-400">Weekly Sessions</span>
                 </div>
@@ -1628,8 +1609,8 @@ const Careers: React.FC = () => {
                 </div>
               </div>
 
-              {/* Right Column: 3 Stat Highlights */}
-              <div data-reveal="right" className="lg:col-span-5 grid grid-cols-3 gap-4 text-center">
+              {/* Right Column: 2 Stat Highlights */}
+              <div data-reveal="right" className="lg:col-span-5 grid grid-cols-2 gap-4 text-center">
                 <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20">
                   <b className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white block">24h</b>
                   <span className="text-xs text-amber-100 font-bold uppercase tracking-wider">Fast Reply</span>
@@ -1637,10 +1618,6 @@ const Careers: React.FC = () => {
                 <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20">
                   <b className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white block">48-72h</b>
                   <span className="text-xs text-amber-100 font-bold uppercase tracking-wider">Interviews</span>
-                </div>
-                <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20">
-                  <b className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white block">₹0 Fee</b>
-                  <span className="text-xs text-amber-100 font-bold uppercase tracking-wider">Free Apply</span>
                 </div>
               </div>
 

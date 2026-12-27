@@ -243,9 +243,8 @@ const JobDetails: React.FC = () => {
           <Link to="/jobs" className="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1">
             ← Back to Job Openings Directory
           </Link>
-          <div className={`p-12 rounded-3xl border text-center space-y-4 shadow-sm ${
-            theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-          }`}>
+          <div className={`p-12 rounded-3xl border text-center space-y-4 shadow-sm ${theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
+            }`}>
             <div className="w-16 h-16 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto text-2xl font-bold">
               🔍
             </div>
@@ -268,8 +267,8 @@ const JobDetails: React.FC = () => {
   const salaryDisplay = job.salaryMin && job.salaryMax
     ? `₹${(job.salaryMin / 100000).toFixed(job.salaryMin % 100000 === 0 ? 0 : 1)}L - ₹${(job.salaryMax / 100000).toFixed(job.salaryMax % 100000 === 0 ? 0 : 1)}L PA`
     : job.salaryMin
-    ? `₹${(job.salaryMin / 100000).toFixed(1)}L+ PA`
-    : 'Not Specified';
+      ? `₹${(job.salaryMin / 100000).toFixed(1)}L+ PA`
+      : 'Not Specified';
 
   const roundsList = Array.isArray(job.interviewRounds) && job.interviewRounds.length > 0
     ? job.interviewRounds
@@ -282,7 +281,7 @@ const JobDetails: React.FC = () => {
           <Link to="/jobs" className="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1">
             ← Back to Job Openings Directory
           </Link>
-          
+
           <button
             onClick={handleOpenEditModal}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-md shadow-amber-500/25 transition-all cursor-pointer hover:scale-105 active:scale-95"
@@ -293,9 +292,8 @@ const JobDetails: React.FC = () => {
         </div>
 
         {/* Job Header Card */}
-        <div className={`rounded-3xl border p-6 md:p-8 shadow-sm space-y-6 relative overflow-hidden ${
-          theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-        }`}>
+        <div className={`rounded-3xl border p-6 md:p-8 shadow-sm space-y-6 relative overflow-hidden ${theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
+          }`}>
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pt-1">
             <div className="space-y-3">
@@ -303,19 +301,18 @@ const JobDetails: React.FC = () => {
                 <span className="px-3 py-1 text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 rounded-full uppercase tracking-wider">
                   {job.department}
                 </span>
-                <span className={`px-3 py-1 text-xs font-bold rounded-full border ${
-                  job.status === 'PUBLISHED'
+                <span className={`px-3 py-1 text-xs font-bold rounded-full border ${job.status === 'PUBLISHED'
                     ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                     : job.status === 'CLOSED'
-                    ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
-                }`}>
+                      ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
+                  }`}>
                   ● {job.status || 'PUBLISHED'}
                 </span>
               </div>
 
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">{job.title}</h1>
-              
+
               <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300">
                 <span className="flex items-center gap-1.5 font-medium">
                   <MapPin size={14} className="text-amber-500" /> {job.location}
@@ -356,9 +353,8 @@ const JobDetails: React.FC = () => {
               </button>
               <button
                 onClick={copyShareLink}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-xl border transition-all flex items-center gap-1.5 cursor-pointer ${
-                  theme === 'dark' ? 'bg-slate-950 text-slate-200 border-slate-800 hover:border-slate-600' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-                }`}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-xl border transition-all flex items-center gap-1.5 cursor-pointer ${theme === 'dark' ? 'bg-slate-950 text-slate-200 border-slate-800 hover:border-slate-600' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
+                  }`}
               >
                 Copy Link
               </button>
@@ -375,9 +371,8 @@ const JobDetails: React.FC = () => {
         </div>
 
         {/* Details & Description */}
-        <div className={`rounded-3xl border p-6 shadow-sm space-y-5 ${
-          theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-        }`}>
+        <div className={`rounded-3xl border p-6 shadow-sm space-y-5 ${theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
+          }`}>
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Briefcase size={16} className="text-amber-500" />
@@ -394,20 +389,18 @@ const JobDetails: React.FC = () => {
           <p className="text-xs sm:text-sm font-normal text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
             {job.description || 'No detailed overview provided for this role.'}
           </p>
-          
+
           {job.responsibilities && (
-            <div className={`p-4 rounded-2xl border text-xs leading-relaxed space-y-1.5 ${
-              theme === 'dark' ? 'bg-slate-950 border-slate-800 text-slate-200' : 'bg-amber-500/[0.03] border-amber-500/20 text-slate-800'
-            }`}>
+            <div className={`p-4 rounded-2xl border text-xs leading-relaxed space-y-1.5 ${theme === 'dark' ? 'bg-slate-950 border-slate-800 text-slate-200' : 'bg-amber-500/[0.03] border-amber-500/20 text-slate-800'
+              }`}>
               <strong className="text-slate-900 dark:text-white font-bold block mb-1">Key Responsibilities:</strong>
               <p className="whitespace-pre-line text-slate-700 dark:text-slate-300">{job.responsibilities}</p>
             </div>
           )}
 
           {job.requirements && (
-            <div className={`p-4 rounded-2xl border text-xs leading-relaxed space-y-1.5 ${
-              theme === 'dark' ? 'bg-slate-950 border-slate-800 text-slate-200' : 'bg-blue-500/[0.03] border-blue-500/20 text-slate-800'
-            }`}>
+            <div className={`p-4 rounded-2xl border text-xs leading-relaxed space-y-1.5 ${theme === 'dark' ? 'bg-slate-950 border-slate-800 text-slate-200' : 'bg-blue-500/[0.03] border-blue-500/20 text-slate-800'
+              }`}>
               <strong className="text-slate-900 dark:text-white font-bold block mb-1">Requirements &amp; Qualifications:</strong>
               <p className="whitespace-pre-line text-slate-700 dark:text-slate-300">{job.requirements}</p>
             </div>
@@ -416,9 +409,8 @@ const JobDetails: React.FC = () => {
 
         {/* Configured Interview Rounds */}
         {roundsList.length > 0 && (
-          <div className={`rounded-3xl border p-6 shadow-sm space-y-4 ${
-            theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-          }`}>
+          <div className={`rounded-3xl border p-6 shadow-sm space-y-4 ${theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
+            }`}>
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Calendar size={16} className="text-amber-500" />
@@ -436,9 +428,8 @@ const JobDetails: React.FC = () => {
               {roundsList.map((round: any, idx: number) => (
                 <div
                   key={idx}
-                  className={`p-3.5 rounded-2xl border flex items-center gap-3 ${
-                    theme === 'dark' ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'
-                  }`}
+                  className={`p-3.5 rounded-2xl border flex items-center gap-3 ${theme === 'dark' ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'
+                    }`}
                 >
                   <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold text-xs flex items-center justify-center shrink-0">
                     R{round.roundNumber || idx + 1}
@@ -458,9 +449,8 @@ const JobDetails: React.FC = () => {
         )}
 
         {/* Applicants */}
-        <div className={`rounded-3xl border p-6 shadow-sm space-y-4 ${
-          theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-        }`}>
+        <div className={`rounded-3xl border p-6 shadow-sm space-y-4 ${theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
+          }`}>
           <h2 className="text-sm font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center gap-2">
             <Users size={16} className="text-amber-500" />
             <span>Candidates Applied ({job.applications?.length || 0})</span>
@@ -473,9 +463,8 @@ const JobDetails: React.FC = () => {
           ) : (
             <div className="space-y-3">
               {job.applications.map((app: any) => (
-                <div key={app.id} className={`flex items-center justify-between p-4 rounded-2xl border ${
-                  theme === 'dark' ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'
-                }`}>
+                <div key={app.id} className={`flex items-center justify-between p-4 rounded-2xl border ${theme === 'dark' ? 'bg-slate-950 border-slate-800' : 'bg-slate-50 border-slate-200'
+                  }`}>
                   <div className="flex items-center gap-3">
                     <span className="font-bold text-xs text-slate-900 dark:text-white">
                       {app.candidate?.firstName} {app.candidate?.lastName}
@@ -501,9 +490,8 @@ const JobDetails: React.FC = () => {
          ══════════════════════════════════════════════════════════ */}
       {isEditModalOpen && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-          <div className={`w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border shadow-2xl p-6 sm:p-8 space-y-6 ${
-            theme === 'dark' ? 'bg-[#151412] border-stone-800 text-white' : 'bg-white border-stone-200 text-stone-900'
-          }`}>
+          <div className={`w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border shadow-2xl p-6 sm:p-8 space-y-6 ${theme === 'dark' ? 'bg-[#151412] border-stone-800 text-white' : 'bg-white border-stone-200 text-stone-900'
+            }`}>
             <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
@@ -562,7 +550,7 @@ const JobDetails: React.FC = () => {
                     required
                     value={editFormData.location}
                     onChange={(e) => setEditFormData({ ...editFormData, location: e.target.value })}
-                    placeholder="e.g. Bangalore / On-site"
+                    placeholder="e.g. Hyderabad / On-site"
                     className="w-full px-4 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs text-stone-950 dark:text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
