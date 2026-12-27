@@ -200,7 +200,7 @@ export const SendOfferModal: React.FC<SendOfferModalProps> = ({
       <span>|</span>
       <span>www.adyapanschool.com</span>
       <span>|</span>
-      <span>8179124566</span>
+      <span>9281863010</span>
     </div>
   );
 

@@ -172,7 +172,7 @@ const LegalPrivacy = () => {
               </h2>
               <div className="pl-8 text-slate-600 dark:text-slate-300 space-y-1">
                 <p className="font-semibold text-slate-900 dark:text-white">Adyapan Edutech Pvt. Ltd.</p>
-                <p>Email: <a href="mailto:support@adyapan.com" className="text-amber-600 dark:text-amber-400 underline font-semibold">support@adyapan.com</a></p>
+                <p>Email: <a href="mailto:operations@adyapan.com" className="text-amber-600 dark:text-amber-400 underline font-semibold">operations@adyapan.com</a></p>
                 <p>For privacy-related queries, please email: <a href="mailto:privacy@adyapan.com" className="text-amber-600 dark:text-amber-400 underline font-semibold">privacy@adyapan.com</a></p>
               </div>
             </section>

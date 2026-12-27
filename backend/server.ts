@@ -139,7 +139,7 @@ app.use('/api/onboarding', onboardingRoutes);
 app.use('/api/audit', auditRoutes);
 import { sendContactUsSupportEmail } from './src/services/emailService.js';
 
-// Contact Us Form Submission API (Delivers to support@adyapan.com)
+// Contact Us Form Submission API (Delivers to hr@adyapan.com)
 app.post('/api/contact', async (req, res) => {
   try {
     const { fullName, email, phone, subject, message } = req.body;
@@ -151,12 +151,12 @@ app.post('/api/contact', async (req, res) => {
 
     return res.json({
       success: true,
-      message: `Your message has been sent successfully to support@adyapan.com!`,
+      message: `Your message has been sent successfully to hr@adyapan.com!`,
       emailResult,
     });
   } catch (error: any) {
     console.error('Contact form submission error:', error);
-    return res.status(500).json({ success: false, message: 'Failed to send your message. Please try again or email us directly at support@adyapan.com.' });
+    return res.status(500).json({ success: false, message: 'Failed to send your message. Please try again or email us directly at hr@adyapan.com.' });
   }
 });
 

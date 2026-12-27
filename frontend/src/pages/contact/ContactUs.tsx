@@ -186,18 +186,81 @@ const ContactUs: React.FC = () => {
                 </div>
 
                 <div className="space-y-3.5 pt-2">
-                  <ContactItem
-                    icon={<Phone size={18} />}
-                    title="Phone"
-                    text="+91 81791 24566"
-                    href="tel:+918179124566"
-                  />
-                  <ContactItem
-                    icon={<Mail size={18} />}
-                    title="Email"
-                    text="support@adyapan.com"
-                    href="mailto:support@adyapan.com"
-                  />
+                  {/* Operations Department */}
+                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 shadow-sm space-y-3">
+                    <div>
+                      <b className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 block">
+                        Operations Department
+                      </b>
+                      <small className="text-[11px] text-stone-500 dark:text-stone-400 font-medium">
+                        Admissions, Tech &amp; Client Support
+                      </small>
+                    </div>
+                    <div className="space-y-2 border-t border-stone-100 dark:border-stone-800 pt-3">
+                      {[
+                        '+91 6309338075',
+                        '+91 9177702762',
+                        '+91 9959015407',
+                        '+91 9177702401',
+                        '+91 8523082115',
+                      ].map((num) => (
+                        <a
+                          key={num}
+                          href={`tel:${num.replace(/\s+/g, '')}`}
+                          className="flex items-center gap-2.5 text-xs font-semibold text-stone-800 dark:text-stone-200 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+                        >
+                          <span className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                            <Phone size={13} />
+                          </span>
+                          <span>{num}</span>
+                        </a>
+                      ))}
+                      <a
+                        href="mailto:operations@adyapan.com"
+                        className="flex items-center gap-2.5 text-xs font-semibold text-stone-800 dark:text-stone-200 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+                      >
+                        <span className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                          <Mail size={13} />
+                        </span>
+                        <span>operations@adyapan.com</span>
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* HR Team */}
+                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 shadow-sm space-y-3">
+                    <div>
+                      <b className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 block">
+                        HR Team
+                      </b>
+                      <small className="text-[11px] text-stone-500 dark:text-stone-400 font-medium">
+                        Careers, Hiring &amp; HR Support
+                      </small>
+                    </div>
+                    <div className="space-y-2 border-t border-stone-100 dark:border-stone-800 pt-3">
+                      <a
+                        href="tel:+919281863010"
+                        className="flex items-center gap-2.5 text-xs font-semibold text-stone-800 dark:text-stone-200 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+                      >
+                        <span className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                          <Phone size={13} />
+                        </span>
+                        <span>+91 9281863010</span>
+                      </a>
+                      {['info_hr@adyapan.com', 'hr@adyapan.com'].map((email) => (
+                        <a
+                          key={email}
+                          href={`mailto:${email}`}
+                          className="flex items-center gap-2.5 text-xs font-semibold text-stone-800 dark:text-stone-200 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+                        >
+                          <span className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                            <Mail size={13} />
+                          </span>
+                          <span>{email}</span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
                   <ContactItem
                     icon={<Clock3 size={18} />}
                     title="Hours"

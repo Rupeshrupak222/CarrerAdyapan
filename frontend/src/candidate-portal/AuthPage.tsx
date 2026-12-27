@@ -243,7 +243,7 @@ const AuthPage: React.FC = () => {
                 />
                 <span>Remember me</span>
               </label>
-              <a href="mailto:support@adyapan.com?subject=Password%20Reset%20Request" className="auth-forgot">
+              <a href="mailto:operations@adyapan.com?subject=Password%20Reset%20Request" className="auth-forgot">
                 Forgot password?
               </a>
             </div>

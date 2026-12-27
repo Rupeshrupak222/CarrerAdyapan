@@ -38,6 +38,7 @@ export const Candidates: React.FC = () => {
   const { user } = useAuth();
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [jobFilter, setJobFilter] = useState('ALL');
@@ -126,34 +127,119 @@ export const Candidates: React.FC = () => {
     setJobsList(Array.from(uniqueJobsMap.entries()).map(([id, title]) => ({ id, title })));
   }, [applications]);
 
-  // Export to Excel
-  const handleExportExcel = () => {
-    if (applications.length === 0) {
-      toast.error('No candidate applications available to export.');
-      return;
-    }
+  // Export ALL candidates (without pagination or UI filters) with full lifecycle details
+  const handleExportExcel = async () => {
+    if (exporting) return;
+    setExporting(true);
+    const toastId = toast.loading('Fetching all candidates for full Excel export...');
 
-    const exportData = applications.map((app) => {
-      const cand = app.candidate || {};
-      return {
-        'Candidate ID': app.candidateCode || 'CAND-000000',
-        'Full Name': `${cand.firstName || ''} ${cand.lastName || ''}`.trim() || 'Candidate',
-        'Email Address': cand.email || 'N/A',
-        'Phone': cand.phone || 'N/A',
-        'Role Applied': app.job?.title || 'Open Position',
-        'Hiring Stage': app.status || 'APPLIED',
-        'Current Round': app.currentRound ? `Round ${app.currentRound}` : 'Screening',
-        'ATS Score (%)': app.atsScore || cand.aiScore || 75,
-        'Assigned HR': app.assignedHr?.name || 'Unassigned',
-        'Applied Date': new Date(app.appliedAt || app.createdAt).toLocaleDateString('en-GB'),
+    try {
+      // Omit page, limit, and UI filters so backend returns ALL records allowed by RBAC
+      const res = await applicationService.getAllApplications();
+      const allApps = res?.applications || res?.data || (Array.isArray(res) ? res : []);
+
+      if (allApps.length === 0) {
+        toast.error('No candidate applications available to export.', { id: toastId });
+        return;
+      }
+
+      const fmtDate = (d: any) => {
+        if (!d) return '';
+        const parsed = new Date(d);
+        return isNaN(parsed.getTime()) ? '' : parsed.toLocaleDateString('en-GB');
       };
-    });
 
-    const worksheet = XLSX.utils.json_to_sheet(exportData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Candidates_Lifecycle_Master');
-    XLSX.writeFile(workbook, `Adyapan_All_Candidates_${new Date().toISOString().split('T')[0]}.xlsx`);
-    toast.success('Candidates directory exported to Excel!');
+      const joinArr = (val: any) => (Array.isArray(val) ? val.filter(Boolean).join(', ') : '');
+
+      const exportData = allApps.map((app: any, idx: number) => {
+        const cand = app.candidate || {};
+        const parsed = cand.parsedResume && typeof cand.parsedResume === 'object' ? cand.parsedResume : {};
+        const edu = cand.education && typeof cand.education === 'object' ? cand.education : {};
+        const interviews = Array.isArray(app.interviews) ? app.interviews : [];
+        const r1 = interviews.find((i: any) => i.roundNumber === 1);
+        const r2 = interviews.find((i: any) => i.roundNumber === 2);
+        const offer = app.offer || null;
+        const onboarding = app.onboarding || null;
+        const joining = app.joining || null;
+
+        return {
+          'S.No': idx + 1,
+          'Candidate ID': app.candidateCode || 'CAND-000000',
+          'Full Name': `${cand.firstName || ''} ${cand.lastName || ''}`.trim() || 'Candidate',
+          'Email Address': cand.email || 'N/A',
+          'Phone': cand.phone || 'N/A',
+          'Location': cand.location || '',
+          'Role Applied': app.job?.title || 'Open Position',
+          'Department': app.job?.department || '',
+          'Employment Status': cand.employmentStatus || '',
+          'Current Company': cand.currentCompany || '',
+          'Current Position': cand.currentPosition || '',
+          'Total Experience (Yrs)': cand.totalExperience ?? '',
+          'Skills': joinArr(cand.skills),
+          'Degree / Education': edu.degree || '',
+          'College': edu.college || parsed.collegeName || '',
+          'Graduation Year': edu.year || parsed.graduationYear || '',
+          'CGPA': edu.cgpa || parsed.cgpa || '',
+          'Current CTC': parsed.currentCtc || '',
+          'Expected CTC': parsed.expectedCtc || '',
+          'Notice Period': parsed.noticePeriod || '',
+          'LinkedIn': cand.linkedin || '',
+          'Portfolio': cand.portfolio || '',
+          'Resume URL': cand.resumeUrl || parsed.resumeUrl || '',
+          'Hiring Stage': app.status || 'APPLIED',
+          'Overall Status': app.overallStatus || '',
+          'Current Round': app.currentRound ? `Round ${app.currentRound}` : 'Screening',
+          'Screening Status': app.screeningStatus || '',
+          'Screening Score': app.screeningScore ?? '',
+          'ATS Score (%)': app.atsScore ?? cand.aiScore ?? '',
+          'ATS Status': app.atsStatus || '',
+          'ATS Matched Skills': joinArr(app.atsMatchedSkills),
+          'ATS Missing Skills': joinArr(app.atsMissingSkills),
+          'Match Reason': app.matchReason || cand.matchReason || '',
+          'Assigned HR': app.assignedHr?.name || 'Unassigned',
+          'Assigned HR Email': app.assignedHr?.email || '',
+          'Round 1 Date': fmtDate(r1?.scheduledAt),
+          'Round 1 Status': r1?.status || '',
+          'Round 1 Result': r1?.result || '',
+          'Round 1 Rating': r1?.rating ?? r1?.feedbackDetails?.overallScore ?? '',
+          'Round 1 Feedback': r1?.feedback || r1?.feedbackDetails?.notes || '',
+          'Round 2 Date': fmtDate(r2?.scheduledAt),
+          'Round 2 Status': r2?.status || '',
+          'Round 2 Result': r2?.result || '',
+          'Round 2 Rating': r2?.rating ?? r2?.feedbackDetails?.overallScore ?? '',
+          'Round 2 Feedback': r2?.feedback || r2?.feedbackDetails?.notes || '',
+          'Final Selected': app.finalSelected ? 'Yes' : 'No',
+          'Offer Status': offer?.status || '',
+          'Offered Salary': offer?.salary ?? '',
+          'Offer Joining Date': fmtDate(offer?.joiningDate),
+          'Onboarding Status': onboarding?.status || '',
+          'Onboarding Docs Count': Array.isArray(onboarding?.documents) ? onboarding.documents.length : 0,
+          'Employee ID': joining?.employeeId || '',
+          'Joining Status': joining?.status || '',
+          'Applied Date': fmtDate(app.appliedAt || app.createdAt),
+          'Last Updated': fmtDate(app.updatedAt),
+        };
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const colWidths = Object.keys(exportData[0]).map((key) => {
+        const maxLen = Math.max(
+          key.length,
+          ...exportData.map((row: any) => String(row[key] ?? '').slice(0, 60).length)
+        );
+        return { wch: Math.min(Math.max(maxLen + 2, 12), 45) };
+      });
+      worksheet['!cols'] = colWidths;
+
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Candidates_Lifecycle_Master');
+      XLSX.writeFile(workbook, `Adyapan_All_Candidates_${new Date().toISOString().split('T')[0]}.xlsx`);
+      toast.success(`Exported all ${allApps.length} candidates to Excel!`, { id: toastId });
+    } catch (err: any) {
+      toast.error('Failed to export candidates: ' + (err.message || 'Error'), { id: toastId });
+    } finally {
+      setExporting(false);
+    }
   };
 
   const handleOpenResume = (resumeUrl: string, candidateName: string) => {
@@ -217,9 +303,10 @@ export const Candidates: React.FC = () => {
           <div className="flex items-center gap-2.5">
             <button
               onClick={handleExportExcel}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold border border-slate-300 shadow-2xs transition-all"
+              disabled={exporting}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold border border-slate-300 shadow-2xs transition-all disabled:opacity-50"
             >
-              <Download className="w-3.5 h-3.5 text-slate-600" /> Export Excel
+              <Download className={`w-3.5 h-3.5 text-slate-600 ${exporting ? 'animate-bounce' : ''}`} /> {exporting ? 'Exporting...' : 'Export Excel'}
             </button>
 
             <button

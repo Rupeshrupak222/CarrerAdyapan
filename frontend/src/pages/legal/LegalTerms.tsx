@@ -77,7 +77,7 @@ const LegalTerms = () => {
                 <span>User Accounts & Security</span>
               </h2>
               <p className="pl-8">
-                You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. Notify us immediately of any unauthorized access at <strong>support@adyapan.com</strong>.
+                You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. Notify us immediately of any unauthorized access at <strong>operations@adyapan.com</strong>.
               </p>
             </section>
 
@@ -176,7 +176,7 @@ const LegalTerms = () => {
               </h2>
               <div className="pl-8 text-slate-600 dark:text-slate-300 space-y-1">
                 <p className="font-semibold text-slate-900 dark:text-white">Adyapan Edutech Pvt. Ltd.</p>
-                <p>Email: <a href="mailto:support@adyapan.com" className="text-amber-600 dark:text-amber-400 underline font-semibold">support@adyapan.com</a></p>
+                <p>Email: <a href="mailto:operations@adyapan.com" className="text-amber-600 dark:text-amber-400 underline font-semibold">operations@adyapan.com</a></p>
                 <p>For legal queries: <a href="mailto:legal@adyapan.com" className="text-amber-600 dark:text-amber-400 underline font-semibold">legal@adyapan.com</a></p>
               </div>
             </section>

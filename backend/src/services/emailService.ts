@@ -543,7 +543,7 @@ export const sendOfferLetterEmail = async (offerPayload: any = {}) => {
   const companyName = 'Adyapan Edutech Pvt. Ltd.';
   const hrName = offerPayload.hrManagerName || offerPayload.assignedHrName || offerPayload.hr?.name || 'Talent Acquisition Team';
   const hrEmail = offerPayload.hrEmail || 'hr@adyapan.com';
-  const hrPhone = offerPayload.hrPhone || '+91 8179124566';
+  const hrPhone = offerPayload.hrPhone || '+91 9281863010';
   const companyWebsite = offerPayload.companyWebsite || 'www.adyapan.com';
 
   const targetEmail = candidateEmail;
@@ -835,10 +835,10 @@ export const sendWelcomeOnboardingEmail = async ({ candidateName, candidateEmail
 };
 
 /**
- * 6. Send Contact Us Form Submission Email to Support (support@adyapan.com)
+ * 6. Send Contact Us Form Submission Email to HR (hr@adyapan.com)
  */
 export const sendContactUsSupportEmail = async ({ fullName, email, phone, subject, message }: any) => {
-  const targetSupportEmail = 'support@adyapan.com';
+  const targetSupportEmail = 'hr@adyapan.com';
   const companyName = 'Adyapan Edutech Pvt. Ltd.';
 
   const bodyHtml = `
@@ -861,7 +861,7 @@ export const sendContactUsSupportEmail = async ({ fullName, email, phone, subjec
     </p>
 
     <div style="border-top: 1px solid #e2e8f0; margin-top: 32px; padding-top: 20px; text-align: center; color: #94a3b8; font-size: 12px;">
-      <p style="margin: 0;">Adyapan Edutech Support System • support@adyapan.com</p>
+      <p style="margin: 0;">Adyapan Edutech Support System • hr@adyapan.com</p>
     </div>
   `;
 

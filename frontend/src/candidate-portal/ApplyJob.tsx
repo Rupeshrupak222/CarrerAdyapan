@@ -625,7 +625,7 @@ export const ApplyJob: React.FC = () => {
                         type="text"
                         value={formData.firstName}
                         onChange={(e) => handleChange('firstName', e.target.value)}
-                        placeholder="e.g. Dinesh"
+                        placeholder="e.g. example"
                         className={`w-full px-4 py-3.5 rounded-2xl bg-stone-50 dark:bg-stone-800 border ${errors.firstName ? 'border-rose-500' : 'border-stone-200 dark:border-stone-700'
                           } text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 font-semibold text-xs sm:text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all`}
                       />
@@ -640,7 +640,7 @@ export const ApplyJob: React.FC = () => {
                         type="text"
                         value={formData.lastName}
                         onChange={(e) => handleChange('lastName', e.target.value)}
-                        placeholder="e.g. Sharma"
+                        placeholder="e.g. example"
                         className="w-full px-4 py-3.5 rounded-2xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 font-semibold text-xs sm:text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all"
                       />
                     </div>
@@ -653,7 +653,7 @@ export const ApplyJob: React.FC = () => {
                         type="email"
                         value={formData.email}
                         onChange={(e) => handleChange('email', e.target.value)}
-                        placeholder="dinesh@example.com"
+                        placeholder="demo@example.com"
                         className={`w-full px-4 py-3.5 rounded-2xl bg-stone-50 dark:bg-stone-800 border ${errors.email ? 'border-rose-500' : 'border-stone-200 dark:border-stone-700'
                           } text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 font-semibold text-xs sm:text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all`}
                       />
@@ -685,7 +685,7 @@ export const ApplyJob: React.FC = () => {
                             const val = e.target.value.replace(/\D/g, '').slice(0, 10);
                             handleChange('phone', val);
                           }}
-                          placeholder="9876543210"
+                          placeholder="000000xxxx"
                           className="w-full px-4 py-3.5 bg-transparent text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 font-semibold text-xs sm:text-sm outline-none"
                         />
                       </div>

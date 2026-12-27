@@ -223,7 +223,7 @@ export const BulkOfferModal: React.FC<BulkOfferModalProps> = ({
       customTerms,
       hrManagerName: 'HR MANAGER',
       hrEmail: 'hr@adyapan.com',
-      hrPhone: '8179124566',
+      hrPhone: '9281863010',
       companyWebsite: 'www.adyapanschool.com',
     };
 

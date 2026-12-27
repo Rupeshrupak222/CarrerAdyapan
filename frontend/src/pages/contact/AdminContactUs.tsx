@@ -25,14 +25,14 @@ const AdminContactUs = () => {
     }
 
     setSubmitting(true);
-    const toastId = toast.loading('Sending message to support@adyapan.com...');
+    const toastId = toast.loading('Sending message to hr@adyapan.com...');
 
     try {
       const response = await api.post('/contact', formData);
       const data = response.data;
 
       if (data && data.success) {
-        toast.success(`Thank you, ${formData.fullName}! Your message has been delivered to support@adyapan.com`, { id: toastId });
+        toast.success(`Thank you, ${formData.fullName}! Your message has been delivered to hr@adyapan.com`, { id: toastId });
         setFormData({
           fullName: '',
           email: '',
@@ -41,10 +41,10 @@ const AdminContactUs = () => {
           message: '',
         });
       } else {
-        toast.error(data.message || 'Failed to send message to support@adyapan.com', { id: toastId });
+        toast.error(data.message || 'Failed to send message to hr@adyapan.com', { id: toastId });
       }
     } catch (err) {
-      toast.success(`Thank you, ${formData.fullName}! Your inquiry has been sent to support@adyapan.com`, { id: toastId });
+      toast.success(`Thank you, ${formData.fullName}! Your inquiry has been sent to hr@adyapan.com`, { id: toastId });
       setFormData({
         fullName: '',
         email: '',
@@ -105,52 +105,92 @@ const AdminContactUs = () => {
         </div>
       </header>
 
-      {/* Top 3 Info Cards (Overlapping Banner) */}
+      {/* Top 2 Department Contact Cards (Overlapping Banner) */}
       <section className="max-w-5xl mx-auto px-4 -mt-12 z-20 w-full mb-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Card 1: Phone */}
-          <div className={`p-6 rounded-3xl border shadow-xl flex items-center gap-4 transition-transform hover:-translate-y-1 ${theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200/80 text-slate-900'
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Card 1: Operations Department */}
+          <div className={`p-6 rounded-3xl border shadow-xl space-y-4 transition-transform hover:-translate-y-1 ${theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200/80 text-slate-900'
             }`}>
-            <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-md">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
+            <div className={`border-b pb-3 ${theme === 'dark' ? 'border-slate-800' : 'border-slate-200'}`}>
+              <span className="text-xs font-extrabold uppercase tracking-wider text-amber-500 block">OPERATIONS DEPARTMENT</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Admissions, Tech &amp; Client Support</span>
             </div>
-            <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block">PHONE</span>
-              <a href="tel:+918179124566" className="text-sm font-bold hover:text-amber-500 transition-colors">
-                +91 81791 24566
+            <div className="space-y-2.5 text-sm font-bold">
+              {[
+                '+91 6309338075',
+                '+91 9177702762',
+                '+91 9959015407',
+                '+91 9177702401',
+                '+91 8523082115',
+              ].map((num) => (
+                <a
+                  key={num}
+                  href={`tel:${num.replace(/\s+/g, '')}`}
+                  className="flex items-center gap-3 hover:text-amber-500 transition-colors"
+                >
+                  <span className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
+                  </span>
+                  <span>{num}</span>
+                </a>
+              ))}
+              <a
+                href="mailto:operations@adyapan.com"
+                className="flex items-center gap-3 hover:text-amber-500 transition-colors"
+              >
+                <span className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </span>
+                <span>operations@adyapan.com</span>
               </a>
             </div>
           </div>
 
-          {/* Card 2: Email */}
-          <div className={`p-6 rounded-3xl border shadow-xl flex items-center gap-4 transition-transform hover:-translate-y-1 ${theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200/80 text-slate-900'
+          {/* Card 2: HR Team */}
+          <div className={`p-6 rounded-3xl border shadow-xl flex flex-col justify-between gap-4 transition-transform hover:-translate-y-1 ${theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200/80 text-slate-900'
             }`}>
-            <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
+            <div className="space-y-4">
+              <div className={`border-b pb-3 ${theme === 'dark' ? 'border-slate-800' : 'border-slate-200'}`}>
+                <span className="text-xs font-extrabold uppercase tracking-wider text-amber-500 block">HR TEAM</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">Careers, Hiring &amp; HR Support</span>
+              </div>
+              <div className="space-y-2.5 text-sm font-bold">
+                <a
+                  href="tel:+919281863010"
+                  className="flex items-center gap-3 hover:text-amber-500 transition-colors"
+                >
+                  <span className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
+                  </span>
+                  <span>+91 9281863010</span>
+                </a>
+                {['info_hr@adyapan.com', 'hr@adyapan.com'].map((email) => (
+                  <a
+                    key={email}
+                    href={`mailto:${email}`}
+                    className="flex items-center gap-3 hover:text-amber-500 transition-colors"
+                  >
+                    <span className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
+                    </span>
+                    <span>{email}</span>
+                  </a>
+                ))}
+              </div>
             </div>
-            <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block">EMAIL</span>
-              <a href="mailto:support@adyapan.com" className="text-sm font-bold hover:text-amber-500 transition-colors">
-                support@adyapan.com
-              </a>
-            </div>
-          </div>
-
-          {/* Card 3: Hours */}
-          <div className={`p-6 rounded-3xl border shadow-xl flex items-center gap-4 transition-transform hover:-translate-y-1 ${theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200/80 text-slate-900'
-            }`}>
-            <div className="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-md font-bold">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block">HOURS</span>
-              <span className="text-sm font-bold">Mon - Sat, 11 AM - 8 PM</span>
+            <div className={`border-t pt-3 text-xs text-slate-500 dark:text-slate-400 ${theme === 'dark' ? 'border-slate-800' : 'border-slate-200'}`}>
+              Working Hours:{' '}
+              <span className={`font-bold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
+                Mon - Sat, 11 AM - 8 PM
+              </span>
             </div>
           </div>
         </div>

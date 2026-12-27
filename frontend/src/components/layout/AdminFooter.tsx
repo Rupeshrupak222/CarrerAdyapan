@@ -18,7 +18,7 @@ const AdminFooter: React.FC = () => {
             Enterprise Security
           </span>
           <a
-            href="mailto:support@adyapan.com"
+            href="mailto:hr@adyapan.com"
             className="hover:text-orange-600 transition-colors"
           >
             Support

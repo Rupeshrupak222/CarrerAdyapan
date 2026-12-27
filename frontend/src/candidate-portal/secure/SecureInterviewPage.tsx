@@ -67,7 +67,7 @@ const SecureInterviewPage: React.FC = () => {
             {error || 'We could not verify this interview link. It may have expired or already been completed.'}
           </p>
           <a
-            href="mailto:support@adyapan.com"
+            href="mailto:hr@adyapan.com"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm transition-all"
           >
             <HelpCircle className="w-4 h-4" /> Contact HR Support

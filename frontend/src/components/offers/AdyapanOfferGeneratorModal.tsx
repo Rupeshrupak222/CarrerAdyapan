@@ -34,7 +34,7 @@ const AdyapanOfferGeneratorModal = ({ isOpen, onClose, initialCandidate = null, 
     workTiming: '11AM - 8 PM.',
     jobType: 'Full Time Training',
     hrEmail: 'hr@adyapan.com',
-    hrPhone: '8179124566',
+    hrPhone: '9281863010',
     companyWebsite: 'www.adyapanschool.com',
     hrManagerName: 'HR MANAGER',
   });

@@ -22,7 +22,7 @@ const Footer: React.FC<FooterProps> = ({ variant = 'dark' }) => {
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 mb-12">
           {/* Column 1: Brand, About & Socials */}
-          <div className="sm:col-span-2 lg:col-span-4 space-y-4">
+          <div className="sm:col-span-2 lg:col-span-3 space-y-4">
             <Link className="inline-flex items-center gap-3 select-none group transition-all duration-300" to="/">
               <img
                 src={logo}
@@ -103,7 +103,7 @@ const Footer: React.FC<FooterProps> = ({ variant = 'dark' }) => {
           </div>
 
           {/* Column 2: Contact */}
-          <div className="sm:col-span-1 lg:col-span-2 space-y-3">
+          <div className="sm:col-span-2 lg:col-span-4 space-y-3">
             <h4
               className={`text-xs font-bold uppercase tracking-widest mb-4 ${
                 isWhite ? 'text-slate-900' : 'text-white'
@@ -111,42 +111,121 @@ const Footer: React.FC<FooterProps> = ({ variant = 'dark' }) => {
             >
               Contact
             </h4>
-            <a
-              href="tel:8179124566"
-              className={`group flex items-center gap-2.5 text-xs transition-all duration-300 hover:translate-x-1 ${
-                isWhite
-                  ? 'text-slate-600 hover:text-orange-600'
-                  : 'text-[#a9a198] hover:text-amber-500'
-              }`}
-            >
-              <Phone
-                size={14}
-                className={`transition-all duration-300 shrink-0 ${
-                  isWhite ? 'text-orange-600' : 'text-[#ff9a1f]'
-                }`}
-              />
-              <b className={`font-bold transition-colors duration-300 ${isWhite ? 'text-slate-800' : 'text-stone-200'}`}>
-                +91 81791 24566
-              </b>
-            </a>
-            <a
-              href="mailto:support@adyapan.com"
-              className={`group flex items-center gap-2.5 text-xs transition-all duration-300 hover:translate-x-1 ${
-                isWhite
-                  ? 'text-slate-600 hover:text-orange-600'
-                  : 'text-[#a9a198] hover:text-amber-500'
-              }`}
-            >
-              <Mail
-                size={14}
-                className={`transition-all duration-300 shrink-0 ${
-                  isWhite ? 'text-orange-600' : 'text-[#ff9a1f]'
-                }`}
-              />
-              <b className={`font-bold transition-colors duration-300 ${isWhite ? 'text-slate-800' : 'text-stone-200'}`}>
-                support@adyapan.com
-              </b>
-            </a>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {/* Operations Department */}
+              <div className="space-y-2">
+                <div>
+                  <p className={`text-[10px] font-bold uppercase tracking-wider ${isWhite ? 'text-orange-600' : 'text-[#ff9a1f]'}`}>
+                    Operations Department
+                  </p>
+                  <p className={`text-[10px] ${isWhite ? 'text-slate-500' : 'text-[#8e857c]'}`}>
+                    Admissions, Tech &amp; Client Support
+                  </p>
+                </div>
+                {[
+                  '+91 6309338075',
+                  '+91 9177702762',
+                  '+91 9959015407',
+                  '+91 9177702401',
+                  '+91 8523082115',
+                ].map((num) => (
+                  <a
+                    key={num}
+                    href={`tel:${num.replace(/\s+/g, '')}`}
+                    className={`group flex items-center gap-2 text-xs transition-all duration-300 hover:translate-x-1 ${
+                      isWhite
+                        ? 'text-slate-600 hover:text-orange-600'
+                        : 'text-[#a9a198] hover:text-amber-500'
+                    }`}
+                  >
+                    <Phone
+                      size={13}
+                      className={`transition-all duration-300 shrink-0 ${
+                        isWhite ? 'text-orange-600' : 'text-[#ff9a1f]'
+                      }`}
+                    />
+                    <b className={`font-semibold transition-colors duration-300 ${isWhite ? 'text-slate-800' : 'text-stone-200'}`}>
+                      {num}
+                    </b>
+                  </a>
+                ))}
+                <a
+                  href="mailto:operations@adyapan.com"
+                  className={`group flex items-center gap-2 text-xs transition-all duration-300 hover:translate-x-1 ${
+                    isWhite
+                      ? 'text-slate-600 hover:text-orange-600'
+                      : 'text-[#a9a198] hover:text-amber-500'
+                  }`}
+                >
+                  <Mail
+                    size={13}
+                    className={`transition-all duration-300 shrink-0 ${
+                      isWhite ? 'text-orange-600' : 'text-[#ff9a1f]'
+                    }`}
+                  />
+                  <b className={`font-semibold break-all transition-colors duration-300 ${isWhite ? 'text-slate-800' : 'text-stone-200'}`}>
+                    operations@adyapan.com
+                  </b>
+                </a>
+              </div>
+
+              {/* HR Team */}
+              <div className="space-y-2">
+                <div>
+                  <p className={`text-[10px] font-bold uppercase tracking-wider ${isWhite ? 'text-orange-600' : 'text-[#ff9a1f]'}`}>
+                    HR Team
+                  </p>
+                  <p className={`text-[10px] ${isWhite ? 'text-slate-500' : 'text-[#8e857c]'}`}>
+                    Careers, Hiring &amp; HR Support
+                  </p>
+                </div>
+                <a
+                  href="tel:+919281863010"
+                  className={`group flex items-center gap-2 text-xs transition-all duration-300 hover:translate-x-1 ${
+                    isWhite
+                      ? 'text-slate-600 hover:text-orange-600'
+                      : 'text-[#a9a198] hover:text-amber-500'
+                  }`}
+                >
+                  <Phone
+                    size={13}
+                    className={`transition-all duration-300 shrink-0 ${
+                      isWhite ? 'text-orange-600' : 'text-[#ff9a1f]'
+                    }`}
+                  />
+                  <b className={`font-semibold transition-colors duration-300 ${isWhite ? 'text-slate-800' : 'text-stone-200'}`}>
+                    +91 9281863010
+                  </b>
+                </a>
+                {['info_hr@adyapan.com', 'hr@adyapan.com'].map((email) => (
+                  <a
+                    key={email}
+                    href={`mailto:${email}`}
+                    className={`group flex items-center gap-2 text-xs transition-all duration-300 hover:translate-x-1 ${
+                      isWhite
+                        ? 'text-slate-600 hover:text-orange-600'
+                        : 'text-[#a9a198] hover:text-amber-500'
+                    }`}
+                  >
+                    <Mail
+                      size={13}
+                      className={`transition-all duration-300 shrink-0 ${
+                        isWhite ? 'text-orange-600' : 'text-[#ff9a1f]'
+                      }`}
+                    />
+                    <b className={`font-semibold break-all transition-colors duration-300 ${isWhite ? 'text-slate-800' : 'text-stone-200'}`}>
+                      {email}
+                    </b>
+                  </a>
+                ))}
+                <p className={`text-[10px] pt-2 leading-relaxed ${isWhite ? 'text-slate-500' : 'text-[#8e857c]'}`}>
+                  Working Hours:{' '}
+                  <b className={isWhite ? 'text-slate-700' : 'text-stone-200'}>
+                    Mon - Sat, 11 AM - 8 PM
+                  </b>
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Column 3: Head Office & Second Office */}
@@ -199,7 +278,7 @@ const Footer: React.FC<FooterProps> = ({ variant = 'dark' }) => {
           </div>
 
           {/* Column 4: Third Office */}
-          <div className="sm:col-span-2 lg:col-span-3 space-y-3">
+          <div className="sm:col-span-1 lg:col-span-2 space-y-3">
             <h4
               className={`text-xs font-bold uppercase tracking-widest mb-2 ${
                 isWhite ? 'text-slate-900' : 'text-white'

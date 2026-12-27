@@ -408,7 +408,7 @@ const LifeAtAdyapan: React.FC = () => {
                       </svg>
                     </a>
                     <a
-                      href="mailto:support@adyapan.com?subject=Connect%20with%20Sai%20Charan"
+                      href="mailto:hr@adyapan.com?subject=Connect%20with%20Sai%20Charan"
                       aria-label="Email"
                       className="w-9 h-9 rounded-xl bg-stone-100 dark:bg-[#201e1a] border border-stone-200 dark:border-stone-700/80 hover:border-amber-500 hover:bg-amber-500 hover:text-stone-950 text-amber-600 dark:text-amber-400 flex items-center justify-center transition-all duration-300 shadow-sm"
                     >
@@ -498,7 +498,7 @@ const LifeAtAdyapan: React.FC = () => {
                       </svg>
                     </a>
                     <a
-                      href="mailto:support@adyapan.com?subject=Connect%20with%20Niranjan%20Reddy"
+                      href="mailto:hr@adyapan.com?subject=Connect%20with%20Niranjan%20Reddy"
                       aria-label="Email"
                       className="w-9 h-9 rounded-xl bg-stone-100 dark:bg-[#201e1a] border border-stone-200 dark:border-stone-700/80 hover:border-amber-500 hover:bg-amber-500 hover:text-stone-950 text-amber-600 dark:text-amber-400 flex items-center justify-center transition-all duration-300 shadow-sm"
                     >
