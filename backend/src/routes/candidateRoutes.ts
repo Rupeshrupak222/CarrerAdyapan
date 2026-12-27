@@ -8,6 +8,7 @@ import {
   getCandidateById,
   updateCandidate,
   deleteCandidate,
+  bulkDeleteCandidates,
   getCandidatesByJob,
   rejectCandidate,
   parseAndScoreResume,
@@ -33,6 +34,7 @@ router.get('/', getAllCandidates);
 router.get('/job/:jobId', getCandidatesByJob);
 router.get('/:id', getCandidateById);
 router.put('/:id', updateCandidate);
+router.post('/bulk-delete', bulkDeleteCandidates);
 router.delete('/:id', deleteCandidate);
 
 export default router;

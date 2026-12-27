@@ -124,6 +124,22 @@ export const candidateService = {
     }
   },
 
+  bulkDeleteCandidates: async (ids: string[]) => {
+    try {
+      const response = await api.post('/candidates/bulk-delete', { ids });
+      cacheService.invalidate('all_candidates');
+      cacheService.invalidate('dashboard_stats');
+      cacheService.invalidate('hiring_funnel');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('adyapan_data_updated'));
+      }
+      return response.data;
+    } catch (error) {
+      console.error(' Bulk Delete Candidates Error:', error);
+      throw error;
+    }
+  },
+
   getCandidatesByJob: async (jobId: string) => {
     try {
       const response = await api.get(`/candidates/job/${jobId}`);

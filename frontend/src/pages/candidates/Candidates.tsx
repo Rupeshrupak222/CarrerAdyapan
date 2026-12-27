@@ -62,6 +62,12 @@ export const Candidates: React.FC = () => {
   const [candidateToDelete, setCandidateToDelete] = useState<any>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Multi-select & Bulk Delete State
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkDeleteModalOpen, setBulkDeleteModalOpen] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const selectAllRef = useRef<HTMLInputElement>(null);
+
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize] = useState(25);
@@ -90,6 +96,7 @@ export const Candidates: React.FC = () => {
 
       const apps = appsRes.applications || appsRes.data || (Array.isArray(appsRes) ? appsRes : []);
       setApplications(apps);
+      setSelectedIds([]);
       setTotalApplications(appsRes.total !== undefined ? appsRes.total : apps.length);
       setTotalPages(appsRes.totalPages !== undefined ? appsRes.totalPages : Math.ceil((appsRes.total || apps.length) / pageSize) || 1);
       setCurrentPage(pageToLoad);
@@ -280,6 +287,53 @@ export const Candidates: React.FC = () => {
   const isAdmin = user?.role === 'ADMIN';
   const canDelete = isManager || isAdmin;
 
+  const getRowTargetId = (app: any) => app.candidateId || app.candidate?.id || app.id;
+  const visibleRowIds = useMemo(
+    () => Array.from(new Set(applications.map((app) => getRowTargetId(app)).filter(Boolean))),
+    [applications]
+  );
+  const allVisibleSelected = visibleRowIds.length > 0 && visibleRowIds.every((id) => selectedIds.includes(id));
+  const someVisibleSelected = selectedIds.length > 0 && !allVisibleSelected;
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = someVisibleSelected;
+    }
+  }, [someVisibleSelected]);
+
+  const handleToggleSelectAll = () => {
+    if (allVisibleSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(visibleRowIds);
+    }
+  };
+
+  const handleToggleSelectRow = (targetId: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(targetId) ? prev.filter((id) => id !== targetId) : [...prev, targetId]
+    );
+  };
+
+  const handleConfirmBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    setBulkDeleting(true);
+    const toastId = toast.loading(`Permanently deleting ${selectedIds.length} candidate(s)...`);
+    try {
+      const res = await candidateService.bulkDeleteCandidates(selectedIds);
+      const count = res?.deletedCount ?? selectedIds.length;
+      toast.success(`Deleted ${count} candidate(s) and all associated records.`, { id: toastId });
+      setBulkDeleteModalOpen(false);
+      setSelectedIds([]);
+      loadData(currentPage);
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err.message || 'Error';
+      toast.error('Failed to delete selected candidates: ' + msg, { id: toastId });
+    } finally {
+      setBulkDeleting(false);
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6 animate-fadeIn pb-12">
@@ -400,12 +454,57 @@ export const Candidates: React.FC = () => {
           </div>
         </div>
 
+        {/* Bulk Selection Action Bar */}
+        {canDelete && selectedIds.length > 0 && (
+          <div className="p-3.5 px-5 rounded-2xl bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs animate-fadeIn">
+            <div className="flex items-center gap-2.5 text-xs">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-red-600 text-white font-extrabold">
+                {selectedIds.length}
+              </span>
+              <span className="font-bold text-red-900">
+                {selectedIds.length === 1
+                  ? '1 candidate selected'
+                  : `${selectedIds.length} candidates selected`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedIds([])}
+                className="text-red-700 hover:text-red-900 font-semibold underline ml-1"
+              >
+                Clear
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setBulkDeleteModalOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-xs transition-all"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete Selected ({selectedIds.length})</span>
+            </button>
+          </div>
+        )}
+
         {/* Candidates Table */}
         <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-500 font-extrabold uppercase tracking-wider">
+                  {canDelete && (
+                    <th className="py-3 pl-4 pr-2 w-10">
+                      <input
+                        ref={selectAllRef}
+                        type="checkbox"
+                        checked={allVisibleSelected}
+                        onChange={handleToggleSelectAll}
+                        aria-label="Select all candidates"
+                        title="Select all candidates on this page"
+                        className="w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer accent-orange-600"
+                      />
+                    </th>
+                  )}
                   <th className="py-3 px-4">Candidate ID</th>
                   <th className="py-3 px-4">Candidate</th>
                   <th className="py-3 px-4">Job Role</th>
@@ -420,7 +519,7 @@ export const Candidates: React.FC = () => {
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={9} className="py-12 text-center text-slate-400">
+                    <td colSpan={canDelete ? 10 : 9} className="py-12 text-center text-slate-400">
                       <div className="flex flex-col items-center gap-2">
                         <div className="w-7 h-7 border-3 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
                         <p className="font-semibold text-xs text-slate-500">Loading candidate history from database...</p>
@@ -429,7 +528,7 @@ export const Candidates: React.FC = () => {
                   </tr>
                 ) : applications.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="py-12 text-center text-slate-400">
+                    <td colSpan={canDelete ? 10 : 9} className="py-12 text-center text-slate-400">
                       <p className="font-semibold text-xs">No candidate applications found for the selected criteria.</p>
                     </td>
                   </tr>
@@ -439,12 +538,25 @@ export const Candidates: React.FC = () => {
                     const candName = `${candidate.firstName || ''} ${candidate.lastName || ''}`.trim() || 'Candidate';
                     const appId = app.candidateCode || app.id?.slice(0, 10) || 'APP-2026';
                     const atsScore = app.atsScore || candidate.aiScore;
+                    const rowTargetId = getRowTargetId(app);
+                    const isRowSelected = selectedIds.includes(rowTargetId);
 
                     const isCleared = ['ROUND_1_SELECTED', 'ROUND_2_SELECTED', 'FINAL_ROUND', 'OFFER_SENT', 'JOINED'].includes(app.status);
                     const isRejected = ['REJECTED', 'ROUND_1_REJECTED', 'ROUND_2_REJECTED'].includes(app.status);
 
                     return (
-                      <tr key={app.id} className="hover:bg-orange-50/20 transition-colors">
+                      <tr key={app.id} className={`transition-colors ${isRowSelected ? 'bg-red-50/40 hover:bg-red-50/60' : 'hover:bg-orange-50/20'}`}>
+                        {canDelete && (
+                          <td className="py-3.5 pl-4 pr-2 w-10">
+                            <input
+                              type="checkbox"
+                              checked={isRowSelected}
+                              onChange={() => handleToggleSelectRow(rowTargetId)}
+                              aria-label={`Select ${candName}`}
+                              className="w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer accent-orange-600"
+                            />
+                          </td>
+                        )}
                         <td className="py-3.5 px-4 font-mono font-bold text-slate-700">{appId}</td>
 
                         <td className="py-3.5 px-4">
@@ -633,6 +745,58 @@ export const Candidates: React.FC = () => {
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>{deleting ? 'Deleting Everywhere...' : 'Confirm & Delete Everywhere'}</span>
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+        {/* Viewport-Centered Bulk Delete Confirmation Modal */}
+        {bulkDeleteModalOpen && selectedIds.length > 0 && typeof document !== 'undefined' && createPortal(
+          <div
+            className="fixed inset-0 z-[99999] bg-slate-950/75 backdrop-blur-sm overflow-y-auto flex items-center justify-center p-4 min-h-screen animate-fadeIn"
+            onClick={() => !bulkDeleting && setBulkDeleteModalOpen(false)}
+          >
+            <div
+              className="max-w-md w-full bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-4 my-auto relative animate-scaleUp"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-red-100 border border-red-200 flex items-center justify-center text-red-600 shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    Delete {selectedIds.length} Selected Candidate{selectedIds.length > 1 ? 's' : ''}
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Permanent bulk removal from database
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-900 text-[11px] leading-relaxed">
+                <strong>Warning:</strong> This action is permanent and cannot be undone. All applications, interviews, feedback, offers, onboardings, and activities for the selected <strong>{selectedIds.length}</strong> candidate{selectedIds.length > 1 ? 's' : ''} will be deleted everywhere in the database.
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setBulkDeleteModalOpen(false)}
+                  disabled={bulkDeleting}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmBulkDelete}
+                  disabled={bulkDeleting}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs shadow-xs transition-all disabled:opacity-50"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{bulkDeleting ? 'Deleting...' : `Confirm & Delete (${selectedIds.length})`}</span>
                 </button>
               </div>
             </div>

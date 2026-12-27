@@ -586,6 +586,128 @@ export const updateCandidate = async (req, res) => {
   }
 };
 
+// Internal helper: Delete one or more candidates and all linked lifecycle records in FK-safe order
+// Uses pre-fetched IDs + batch $transaction([...]) so remote Postgres never hits interactive tx 5s timeouts
+const deleteCandidatesCascade = async (candidates: Array<{ id: string; email: string | null; applications: Array<{ id: string }> }>) => {
+  const candidateIds = Array.from(new Set(candidates.map((c) => c.id)));
+  const emails = Array.from(new Set(candidates.map((c) => c.email).filter((e): e is string => Boolean(e))));
+  const appIds = Array.from(new Set(candidates.flatMap((c) => c.applications.map((a) => a.id))));
+
+  // Pre-fetch child IDs in parallel outside the transaction
+  const [interviews, onboardings] = await Promise.all([
+    prisma.interview.findMany({
+      where: {
+        OR: [
+          { candidateId: { in: candidateIds } },
+          ...(emails.length > 0 ? [{ candidateEmail: { in: emails } }] : []),
+          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
+        ],
+      },
+      select: { id: true },
+    }),
+    prisma.onboarding.findMany({
+      where: {
+        OR: [
+          { candidateId: { in: candidateIds } },
+          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
+        ],
+      },
+      select: { id: true },
+    }),
+  ]);
+
+  const interviewIds = interviews.map((i) => i.id);
+  const onboardingIds = onboardings.map((o) => o.id);
+
+  const ops: any[] = [
+    // 1. Delete Offers
+    prisma.offer.deleteMany({
+      where: {
+        OR: [
+          { candidateId: { in: candidateIds } },
+          ...(emails.length > 0 ? [{ candidateEmail: { in: emails } }] : []),
+          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
+        ],
+      },
+    }),
+  ];
+
+  // 2. Delete Interview Feedback & Interviews
+  if (interviewIds.length > 0) {
+    ops.push(
+      prisma.interviewFeedback.deleteMany({ where: { interviewId: { in: interviewIds } } }),
+      prisma.interview.deleteMany({ where: { id: { in: interviewIds } } })
+    );
+  }
+
+  // 3. Delete Onboarding Documents & Onboardings
+  if (onboardingIds.length > 0) {
+    ops.push(
+      prisma.onboardingDocument.deleteMany({ where: { onboardingId: { in: onboardingIds } } }),
+      prisma.onboarding.deleteMany({ where: { id: { in: onboardingIds } } })
+    );
+  }
+
+  // 4. Delete Joinings, Activities, Secure Tokens, HR Assignments, ATS Analyses
+  ops.push(
+    prisma.joining.deleteMany({
+      where: {
+        OR: [
+          { candidateId: { in: candidateIds } },
+          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
+        ],
+      },
+    }),
+    prisma.activity.deleteMany({
+      where: {
+        OR: [
+          { candidateId: { in: candidateIds } },
+          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
+        ],
+      },
+    }),
+    prisma.candidateSecureToken.deleteMany({
+      where: {
+        OR: [
+          { candidateId: { in: candidateIds } },
+          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
+        ],
+      },
+    }),
+    prisma.hRAssignment.deleteMany({
+      where: {
+        OR: [
+          { candidateId: { in: candidateIds } },
+          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
+        ],
+      },
+    })
+  );
+
+  if (appIds.length > 0) {
+    ops.push(prisma.aTSAnalysis.deleteMany({ where: { applicationId: { in: appIds } } }));
+  }
+
+  // 5. Delete Applications & Candidate Records
+  ops.push(
+    prisma.application.deleteMany({
+      where: {
+        OR: [
+          { candidateId: { in: candidateIds } },
+          ...(appIds.length > 0 ? [{ id: { in: appIds } }] : []),
+        ],
+      },
+    }),
+    prisma.candidate.deleteMany({
+      where: { id: { in: candidateIds } },
+    })
+  );
+
+  await prisma.$transaction(ops);
+
+  return candidateIds.length;
+};
+
 // Delete Candidate (cascades all applications, interviews, feedback, offers, onboardings, activities from PostgreSQL DB)
 export const deleteCandidate = async (req, res) => {
   try {
@@ -596,13 +718,14 @@ export const deleteCandidate = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Unauthorized. Only HR Manager or Admin can delete candidates.' });
     }
 
-    // Find candidate by ID, code, or email
+    // Find candidate by ID, candidateCode, email, or linked application ID
     const candidate = await prisma.candidate.findFirst({
       where: {
         OR: [
           { id },
           { candidateCode: id },
           { email: id },
+          { applications: { some: { id } } },
         ],
       },
       include: {
@@ -610,127 +733,15 @@ export const deleteCandidate = async (req, res) => {
           select: { id: true },
         },
       },
-    }).catch(() => null);
+    });
 
-    const targetCandId = candidate?.id || id;
-    const candEmail = candidate?.email;
-    const appIds = candidate?.applications?.map((a: any) => a.id) || [];
-
-    // 1. Delete linked Offer Verification Tokens & Offers
-    const offers = await prisma.offer.findMany({
-      where: {
-        OR: [
-          { candidateId: targetCandId },
-          ...(candEmail ? [{ candidateEmail: candEmail }] : []),
-          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
-        ],
-      },
-      select: { id: true },
-    }).catch(() => []);
-
-    const offerIds = offers.map((o) => o.id);
-    if (offerIds.length > 0) {
-      await prisma.offerVerificationToken.deleteMany({ where: { offerId: { in: offerIds } } }).catch(() => {});
-    }
-    await prisma.offer.deleteMany({
-      where: {
-        OR: [
-          { candidateId: targetCandId },
-          ...(candEmail ? [{ candidateEmail: candEmail }] : []),
-          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
-        ],
-      },
-    }).catch(() => {});
-
-    // 2. Delete Interview Feedback Details & Interviews
-    const interviews = await prisma.interview.findMany({
-      where: {
-        OR: [
-          { candidateId: targetCandId },
-          ...(candEmail ? [{ candidateEmail: candEmail }] : []),
-          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
-        ],
-      },
-      select: { id: true },
-    }).catch(() => []);
-
-    const interviewIds = interviews.map((i) => i.id);
-    if (interviewIds.length > 0) {
-      await prisma.feedbackDetail.deleteMany({ where: { interviewId: { in: interviewIds } } }).catch(() => {});
-      await prisma.interview.deleteMany({ where: { id: { in: interviewIds } } }).catch(() => {});
+    if (!candidate) {
+      return res.status(404).json({ success: false, message: 'Candidate not found.' });
     }
 
-    // 3. Delete Onboardings, Documents & Joinings
-    const onboardings = await prisma.onboarding.findMany({
-      where: {
-        OR: [
-          { candidateId: targetCandId },
-          ...(candEmail ? [{ email: candEmail }] : []),
-          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
-        ],
-      },
-      select: { id: true },
-    }).catch(() => []);
+    await deleteCandidatesCascade([candidate]);
 
-    const onboardingIds = onboardings.map((o) => o.id);
-    if (onboardingIds.length > 0) {
-      await prisma.onboardingDocument.deleteMany({ where: { onboardingId: { in: onboardingIds } } }).catch(() => {});
-      await prisma.onboarding.deleteMany({ where: { id: { in: onboardingIds } } }).catch(() => {});
-    }
-
-    await prisma.joining.deleteMany({
-      where: {
-        OR: [
-          { candidateId: targetCandId },
-          ...(candEmail ? [{ email: candEmail }] : []),
-          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
-        ],
-      },
-    }).catch(() => {});
-
-    // 4. Delete Test Results
-    await prisma.testResult.deleteMany({
-      where: {
-        OR: [
-          { candidateId: targetCandId },
-          ...(candEmail ? [{ candidateEmail: candEmail }] : []),
-          ...(appIds.length > 0 ? [{ applicationId: { in: appIds } }] : []),
-        ],
-      },
-    }).catch(() => {});
-
-    // 5. Delete Activities, Secure Tokens, HR Assignments, ATS Analyses, Communications
-    await prisma.activity.deleteMany({ where: { candidateId: targetCandId } }).catch(() => {});
-    await prisma.candidateSecureToken.deleteMany({ where: { candidateId: targetCandId } }).catch(() => {});
-    await prisma.hRAssignment.deleteMany({ where: { candidateId: targetCandId } }).catch(() => {});
-
-    if (appIds.length > 0) {
-      await prisma.aTSAnalysis.deleteMany({ where: { applicationId: { in: appIds } } }).catch(() => {});
-      await prisma.communicationRecord.deleteMany({ where: { applicationId: { in: appIds } } }).catch(() => {});
-    }
-
-    // 6. Delete Applications
-    await prisma.application.deleteMany({
-      where: {
-        OR: [
-          { candidateId: targetCandId },
-          ...(candEmail ? [{ candidate: { email: candEmail } }] : []),
-          ...(appIds.length > 0 ? [{ id: { in: appIds } }] : []),
-        ],
-      },
-    }).catch(() => {});
-
-    // 7. Delete Candidate Record
-    await prisma.candidate.deleteMany({
-      where: {
-        OR: [
-          { id: targetCandId },
-          ...(candEmail ? [{ email: candEmail }] : []),
-        ],
-      },
-    }).catch(() => {});
-
-    logger.info(`Candidate ${targetCandId} (${candEmail || ''}) and all associated records permanently DELETED from PostgreSQL DB by ${user.name}!`);
+    logger.info(`Candidate ${candidate.id} (${candidate.email || ''}) and all associated records permanently DELETED from PostgreSQL DB by ${user.name}!`);
     return res.json({
       success: true,
       message: 'Candidate and all associated hiring lifecycle data permanently deleted from database.',
@@ -738,6 +749,55 @@ export const deleteCandidate = async (req, res) => {
   } catch (error: any) {
     logger.error('Delete Candidate Error:', error.message);
     return res.status(500).json({ success: false, message: 'Failed to delete candidate: ' + error.message });
+  }
+};
+
+// Bulk Delete Candidates (Admin & HR Manager only)
+export const bulkDeleteCandidates = async (req, res) => {
+  try {
+    const user = req.user;
+    if (!user || (user.role !== 'ADMIN' && user.role !== 'HR_MANAGER')) {
+      return res.status(403).json({ success: false, message: 'Unauthorized. Only HR Manager or Admin can delete candidates.' });
+    }
+
+    const rawIds = Array.isArray(req.body?.ids) ? req.body.ids : [];
+    const ids = Array.from(new Set(rawIds.map((v: any) => String(v || '').trim()).filter(Boolean)));
+
+    if (ids.length === 0) {
+      return res.status(400).json({ success: false, message: 'Please provide at least one candidate ID to delete.' });
+    }
+
+    const candidates = await prisma.candidate.findMany({
+      where: {
+        OR: [
+          { id: { in: ids } },
+          { candidateCode: { in: ids } },
+          { email: { in: ids } },
+          { applications: { some: { id: { in: ids } } } },
+        ],
+      },
+      include: {
+        applications: {
+          select: { id: true },
+        },
+      },
+    });
+
+    if (candidates.length === 0) {
+      return res.status(404).json({ success: false, message: 'No matching candidates found to delete.' });
+    }
+
+    const deletedCount = await deleteCandidatesCascade(candidates);
+
+    logger.info(`Bulk deleted ${deletedCount} candidate(s) and all associated records from PostgreSQL DB by ${user.name}!`);
+    return res.json({
+      success: true,
+      deletedCount,
+      message: `Successfully deleted ${deletedCount} candidate(s) and all associated data.`,
+    });
+  } catch (error: any) {
+    logger.error('Bulk Delete Candidates Error:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to delete selected candidates: ' + error.message });
   }
 };
 
