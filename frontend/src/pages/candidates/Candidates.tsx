@@ -134,6 +134,101 @@ export const Candidates: React.FC = () => {
     setJobsList(Array.from(uniqueJobsMap.entries()).map(([id, title]) => ({ id, title })));
   }, [applications]);
 
+  // Shared Excel workbook builder for All, Selected, and Single candidate exports
+  const exportAppsToExcel = (appsToExport: any[], fileNamePrefix: string) => {
+    const fmtDate = (d: any) => {
+      if (!d) return '';
+      const parsed = new Date(d);
+      return isNaN(parsed.getTime()) ? '' : parsed.toLocaleDateString('en-GB');
+    };
+
+    const joinArr = (val: any) => (Array.isArray(val) ? val.filter(Boolean).join(', ') : '');
+
+    const exportData = appsToExport.map((app: any, idx: number) => {
+      const cand = app.candidate || {};
+      const parsed = cand.parsedResume && typeof cand.parsedResume === 'object' ? cand.parsedResume : {};
+      const edu = cand.education && typeof cand.education === 'object' ? cand.education : {};
+      const interviews = Array.isArray(app.interviews) ? app.interviews : [];
+      const r1 = interviews.find((i: any) => i.roundNumber === 1);
+      const r2 = interviews.find((i: any) => i.roundNumber === 2);
+      const offer = app.offer || null;
+      const onboarding = app.onboarding || null;
+      const joining = app.joining || null;
+
+      return {
+        'S.No': idx + 1,
+        'Candidate ID': app.candidateCode || 'CAND-000000',
+        'Full Name': `${cand.firstName || ''} ${cand.lastName || ''}`.trim() || 'Candidate',
+        'Email Address': cand.email || 'N/A',
+        'Phone': cand.phone || 'N/A',
+        'Location': cand.location || '',
+        'Role Applied': app.job?.title || 'Open Position',
+        'Department': app.job?.department || '',
+        'Employment Status': cand.employmentStatus || '',
+        'Current Company': cand.currentCompany || '',
+        'Current Position': cand.currentPosition || '',
+        'Total Experience (Yrs)': cand.totalExperience ?? '',
+        'Skills': joinArr(cand.skills),
+        'Degree / Education': edu.degree || '',
+        'College': edu.college || parsed.collegeName || '',
+        'Graduation Year': edu.year || parsed.graduationYear || '',
+        'CGPA': edu.cgpa || parsed.cgpa || '',
+        'Current CTC': parsed.currentCtc || '',
+        'Expected CTC': parsed.expectedCtc || '',
+        'Notice Period': parsed.noticePeriod || '',
+        'LinkedIn': cand.linkedin || '',
+        'Portfolio': cand.portfolio || '',
+        'Resume URL': cand.resumeUrl || parsed.resumeUrl || '',
+        'Hiring Stage': app.status || 'APPLIED',
+        'Overall Status': app.overallStatus || '',
+        'Current Round': app.currentRound ? `Round ${app.currentRound}` : 'Screening',
+        'Screening Status': app.screeningStatus || '',
+        'Screening Score': app.screeningScore ?? '',
+        'ATS Score (%)': app.atsScore ?? cand.aiScore ?? '',
+        'ATS Status': app.atsStatus || '',
+        'ATS Matched Skills': joinArr(app.atsMatchedSkills),
+        'ATS Missing Skills': joinArr(app.atsMissingSkills),
+        'Match Reason': app.matchReason || cand.matchReason || '',
+        'Assigned HR': app.assignedHr?.name || 'Unassigned',
+        'Assigned HR Email': app.assignedHr?.email || '',
+        'Round 1 Date': fmtDate(r1?.scheduledAt),
+        'Round 1 Status': r1?.status || '',
+        'Round 1 Result': r1?.result || '',
+        'Round 1 Rating': r1?.rating ?? r1?.feedbackDetails?.overallScore ?? '',
+        'Round 1 Feedback': r1?.feedback || r1?.feedbackDetails?.notes || '',
+        'Round 2 Date': fmtDate(r2?.scheduledAt),
+        'Round 2 Status': r2?.status || '',
+        'Round 2 Result': r2?.result || '',
+        'Round 2 Rating': r2?.rating ?? r2?.feedbackDetails?.overallScore ?? '',
+        'Round 2 Feedback': r2?.feedback || r2?.feedbackDetails?.notes || '',
+        'Final Selected': app.finalSelected ? 'Yes' : 'No',
+        'Offer Status': offer?.status || '',
+        'Offered Salary': offer?.salary ?? '',
+        'Offer Joining Date': fmtDate(offer?.joiningDate),
+        'Onboarding Status': onboarding?.status || '',
+        'Onboarding Docs Count': Array.isArray(onboarding?.documents) ? onboarding.documents.length : 0,
+        'Employee ID': joining?.employeeId || '',
+        'Joining Status': joining?.status || '',
+        'Applied Date': fmtDate(app.appliedAt || app.createdAt),
+        'Last Updated': fmtDate(app.updatedAt),
+      };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const colWidths = Object.keys(exportData[0]).map((key) => {
+      const maxLen = Math.max(
+        key.length,
+        ...exportData.map((row: any) => String(row[key] ?? '').slice(0, 60).length)
+      );
+      return { wch: Math.min(Math.max(maxLen + 2, 12), 45) };
+    });
+    worksheet['!cols'] = colWidths;
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Candidates_Lifecycle_Master');
+    XLSX.writeFile(workbook, `${fileNamePrefix}_${new Date().toISOString().split('T')[0]}.xlsx`);
+  };
+
   // Export ALL candidates (without pagination or UI filters) with full lifecycle details
   const handleExportExcel = async () => {
     if (exporting) return;
@@ -150,103 +245,37 @@ export const Candidates: React.FC = () => {
         return;
       }
 
-      const fmtDate = (d: any) => {
-        if (!d) return '';
-        const parsed = new Date(d);
-        return isNaN(parsed.getTime()) ? '' : parsed.toLocaleDateString('en-GB');
-      };
-
-      const joinArr = (val: any) => (Array.isArray(val) ? val.filter(Boolean).join(', ') : '');
-
-      const exportData = allApps.map((app: any, idx: number) => {
-        const cand = app.candidate || {};
-        const parsed = cand.parsedResume && typeof cand.parsedResume === 'object' ? cand.parsedResume : {};
-        const edu = cand.education && typeof cand.education === 'object' ? cand.education : {};
-        const interviews = Array.isArray(app.interviews) ? app.interviews : [];
-        const r1 = interviews.find((i: any) => i.roundNumber === 1);
-        const r2 = interviews.find((i: any) => i.roundNumber === 2);
-        const offer = app.offer || null;
-        const onboarding = app.onboarding || null;
-        const joining = app.joining || null;
-
-        return {
-          'S.No': idx + 1,
-          'Candidate ID': app.candidateCode || 'CAND-000000',
-          'Full Name': `${cand.firstName || ''} ${cand.lastName || ''}`.trim() || 'Candidate',
-          'Email Address': cand.email || 'N/A',
-          'Phone': cand.phone || 'N/A',
-          'Location': cand.location || '',
-          'Role Applied': app.job?.title || 'Open Position',
-          'Department': app.job?.department || '',
-          'Employment Status': cand.employmentStatus || '',
-          'Current Company': cand.currentCompany || '',
-          'Current Position': cand.currentPosition || '',
-          'Total Experience (Yrs)': cand.totalExperience ?? '',
-          'Skills': joinArr(cand.skills),
-          'Degree / Education': edu.degree || '',
-          'College': edu.college || parsed.collegeName || '',
-          'Graduation Year': edu.year || parsed.graduationYear || '',
-          'CGPA': edu.cgpa || parsed.cgpa || '',
-          'Current CTC': parsed.currentCtc || '',
-          'Expected CTC': parsed.expectedCtc || '',
-          'Notice Period': parsed.noticePeriod || '',
-          'LinkedIn': cand.linkedin || '',
-          'Portfolio': cand.portfolio || '',
-          'Resume URL': cand.resumeUrl || parsed.resumeUrl || '',
-          'Hiring Stage': app.status || 'APPLIED',
-          'Overall Status': app.overallStatus || '',
-          'Current Round': app.currentRound ? `Round ${app.currentRound}` : 'Screening',
-          'Screening Status': app.screeningStatus || '',
-          'Screening Score': app.screeningScore ?? '',
-          'ATS Score (%)': app.atsScore ?? cand.aiScore ?? '',
-          'ATS Status': app.atsStatus || '',
-          'ATS Matched Skills': joinArr(app.atsMatchedSkills),
-          'ATS Missing Skills': joinArr(app.atsMissingSkills),
-          'Match Reason': app.matchReason || cand.matchReason || '',
-          'Assigned HR': app.assignedHr?.name || 'Unassigned',
-          'Assigned HR Email': app.assignedHr?.email || '',
-          'Round 1 Date': fmtDate(r1?.scheduledAt),
-          'Round 1 Status': r1?.status || '',
-          'Round 1 Result': r1?.result || '',
-          'Round 1 Rating': r1?.rating ?? r1?.feedbackDetails?.overallScore ?? '',
-          'Round 1 Feedback': r1?.feedback || r1?.feedbackDetails?.notes || '',
-          'Round 2 Date': fmtDate(r2?.scheduledAt),
-          'Round 2 Status': r2?.status || '',
-          'Round 2 Result': r2?.result || '',
-          'Round 2 Rating': r2?.rating ?? r2?.feedbackDetails?.overallScore ?? '',
-          'Round 2 Feedback': r2?.feedback || r2?.feedbackDetails?.notes || '',
-          'Final Selected': app.finalSelected ? 'Yes' : 'No',
-          'Offer Status': offer?.status || '',
-          'Offered Salary': offer?.salary ?? '',
-          'Offer Joining Date': fmtDate(offer?.joiningDate),
-          'Onboarding Status': onboarding?.status || '',
-          'Onboarding Docs Count': Array.isArray(onboarding?.documents) ? onboarding.documents.length : 0,
-          'Employee ID': joining?.employeeId || '',
-          'Joining Status': joining?.status || '',
-          'Applied Date': fmtDate(app.appliedAt || app.createdAt),
-          'Last Updated': fmtDate(app.updatedAt),
-        };
-      });
-
-      const worksheet = XLSX.utils.json_to_sheet(exportData);
-      const colWidths = Object.keys(exportData[0]).map((key) => {
-        const maxLen = Math.max(
-          key.length,
-          ...exportData.map((row: any) => String(row[key] ?? '').slice(0, 60).length)
-        );
-        return { wch: Math.min(Math.max(maxLen + 2, 12), 45) };
-      });
-      worksheet['!cols'] = colWidths;
-
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Candidates_Lifecycle_Master');
-      XLSX.writeFile(workbook, `Adyapan_All_Candidates_${new Date().toISOString().split('T')[0]}.xlsx`);
+      exportAppsToExcel(allApps, 'Adyapan_All_Candidates');
       toast.success(`Exported all ${allApps.length} candidates to Excel!`, { id: toastId });
     } catch (err: any) {
       toast.error('Failed to export candidates: ' + (err.message || 'Error'), { id: toastId });
     } finally {
       setExporting(false);
     }
+  };
+
+  // Export ONLY currently selected (single or multiple) candidates
+  const handleExportSelectedExcel = () => {
+    const selectedApps = applications.filter((app) => selectedIds.includes(getRowTargetId(app)));
+    if (selectedApps.length === 0) {
+      toast.error('Please select at least one candidate to download.');
+      return;
+    }
+
+    const prefix = selectedApps.length === 1
+      ? `Adyapan_Candidate_${String(`${selectedApps[0].candidate?.firstName || 'Candidate'}_${selectedApps[0].candidate?.lastName || ''}`).trim().replace(/[^a-zA-Z0-9_-]/g, '_')}`
+      : `Adyapan_Selected_${selectedApps.length}_Candidates`;
+
+    exportAppsToExcel(selectedApps, prefix);
+    toast.success(`Downloaded ${selectedApps.length} selected candidate${selectedApps.length > 1 ? 's' : ''} to Excel!`);
+  };
+
+  // Export a single candidate row in one click
+  const handleExportSingleExcel = (app: any) => {
+    const cand = app.candidate || {};
+    const safeName = `${cand.firstName || 'Candidate'}_${cand.lastName || ''}`.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+    exportAppsToExcel([app], `Adyapan_Candidate_${safeName}`);
+    toast.success(`Downloaded ${cand.firstName || 'candidate'}'s details to Excel!`);
   };
 
   const handleOpenResume = (resumeUrl: string, candidateName: string) => {
@@ -455,13 +484,13 @@ export const Candidates: React.FC = () => {
         </div>
 
         {/* Bulk Selection Action Bar */}
-        {canDelete && selectedIds.length > 0 && (
-          <div className="p-3.5 px-5 rounded-2xl bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs animate-fadeIn">
+        {selectedIds.length > 0 && (
+          <div className="p-3.5 px-5 rounded-2xl bg-orange-50 border border-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs animate-fadeIn">
             <div className="flex items-center gap-2.5 text-xs">
-              <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-red-600 text-white font-extrabold">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-orange-600 text-white font-extrabold">
                 {selectedIds.length}
               </span>
-              <span className="font-bold text-red-900">
+              <span className="font-bold text-slate-900">
                 {selectedIds.length === 1
                   ? '1 candidate selected'
                   : `${selectedIds.length} candidates selected`}
@@ -469,20 +498,33 @@ export const Candidates: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedIds([])}
-                className="text-red-700 hover:text-red-900 font-semibold underline ml-1"
+                className="text-orange-700 hover:text-orange-900 font-semibold underline ml-1"
               >
                 Clear
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setBulkDeleteModalOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-xs transition-all"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Delete Selected ({selectedIds.length})</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportSelectedExcel}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition-all"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download Selected ({selectedIds.length})</span>
+              </button>
+
+              {canDelete && (
+                <button
+                  type="button"
+                  onClick={() => setBulkDeleteModalOpen(true)}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-xs transition-all"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete Selected ({selectedIds.length})</span>
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -492,19 +534,18 @@ export const Candidates: React.FC = () => {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-500 font-extrabold uppercase tracking-wider">
-                  {canDelete && (
-                    <th className="py-3 pl-4 pr-2 w-10">
-                      <input
-                        ref={selectAllRef}
-                        type="checkbox"
-                        checked={allVisibleSelected}
-                        onChange={handleToggleSelectAll}
-                        aria-label="Select all candidates"
-                        title="Select all candidates on this page"
-                        className="w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer accent-orange-600"
-                      />
-                    </th>
-                  )}
+                  <th className="py-3 pl-4 pr-2 w-10">
+                    <input
+                      ref={selectAllRef}
+                      type="checkbox"
+                      checked={allVisibleSelected}
+                      onChange={handleToggleSelectAll}
+                      aria-label="Select all candidates"
+                      title="Select all candidates on this page"
+                      className="w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer accent-orange-600"
+                    />
+                  </th>
+                  <th className="py-3 px-2 w-14 text-center">S.No</th>
                   <th className="py-3 px-4">Candidate ID</th>
                   <th className="py-3 px-4">Candidate</th>
                   <th className="py-3 px-4">Job Role</th>
@@ -519,7 +560,7 @@ export const Candidates: React.FC = () => {
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={canDelete ? 10 : 9} className="py-12 text-center text-slate-400">
+                    <td colSpan={11} className="py-12 text-center text-slate-400">
                       <div className="flex flex-col items-center gap-2">
                         <div className="w-7 h-7 border-3 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
                         <p className="font-semibold text-xs text-slate-500">Loading candidate history from database...</p>
@@ -528,35 +569,35 @@ export const Candidates: React.FC = () => {
                   </tr>
                 ) : applications.length === 0 ? (
                   <tr>
-                    <td colSpan={canDelete ? 10 : 9} className="py-12 text-center text-slate-400">
+                    <td colSpan={11} className="py-12 text-center text-slate-400">
                       <p className="font-semibold text-xs">No candidate applications found for the selected criteria.</p>
                     </td>
                   </tr>
                 ) : (
-                  applications.map((app) => {
+                  applications.map((app, idx) => {
                     const candidate = app.candidate || {};
                     const candName = `${candidate.firstName || ''} ${candidate.lastName || ''}`.trim() || 'Candidate';
                     const appId = app.candidateCode || app.id?.slice(0, 10) || 'APP-2026';
                     const atsScore = app.atsScore || candidate.aiScore;
                     const rowTargetId = getRowTargetId(app);
                     const isRowSelected = selectedIds.includes(rowTargetId);
+                    const serialNumber = (currentPage - 1) * pageSize + idx + 1;
 
                     const isCleared = ['ROUND_1_SELECTED', 'ROUND_2_SELECTED', 'FINAL_ROUND', 'OFFER_SENT', 'JOINED'].includes(app.status);
                     const isRejected = ['REJECTED', 'ROUND_1_REJECTED', 'ROUND_2_REJECTED'].includes(app.status);
 
                     return (
-                      <tr key={app.id} className={`transition-colors ${isRowSelected ? 'bg-red-50/40 hover:bg-red-50/60' : 'hover:bg-orange-50/20'}`}>
-                        {canDelete && (
-                          <td className="py-3.5 pl-4 pr-2 w-10">
-                            <input
-                              type="checkbox"
-                              checked={isRowSelected}
-                              onChange={() => handleToggleSelectRow(rowTargetId)}
-                              aria-label={`Select ${candName}`}
-                              className="w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer accent-orange-600"
-                            />
-                          </td>
-                        )}
+                      <tr key={app.id} className={`transition-colors ${isRowSelected ? 'bg-orange-50/60 hover:bg-orange-50/80' : 'hover:bg-orange-50/20'}`}>
+                        <td className="py-3.5 pl-4 pr-2 w-10">
+                          <input
+                            type="checkbox"
+                            checked={isRowSelected}
+                            onChange={() => handleToggleSelectRow(rowTargetId)}
+                            aria-label={`Select ${candName}`}
+                            className="w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer accent-orange-600"
+                          />
+                        </td>
+                        <td className="py-3.5 px-2 text-center font-bold text-slate-500 tabular-nums">{serialNumber}</td>
                         <td className="py-3.5 px-4 font-mono font-bold text-slate-700">{appId}</td>
 
                         <td className="py-3.5 px-4">
@@ -630,6 +671,15 @@ export const Candidates: React.FC = () => {
                               className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all"
                             >
                               Profile
+                            </button>
+
+                            <button
+                              onClick={() => handleExportSingleExcel(app)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs transition-all"
+                              title="Download this candidate's Excel"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              <span>Excel</span>
                             </button>
 
                             {canDelete && (
